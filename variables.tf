@@ -4,37 +4,64 @@ Map of bot_channel_slacks, attributes below
 Required:
     - bot_name
     - client_id
-    - client_secret
-    - client_secret_key_vault_id (optional, alternative to client_secret)
-    - client_secret_key_vault_secret_name (optional, alternative to client_secret)
+    - client_secret (or both of the two fields below)
+    - client_secret_key_vault_id (with client_secret_key_vault_secret_name, reads client_secret from Key Vault instead)
+    - client_secret_key_vault_secret_name (with client_secret_key_vault_id, reads client_secret from Key Vault instead)
     - location
     - resource_group_name
-    - verification_token
-    - verification_token_key_vault_id (optional, alternative to verification_token)
-    - verification_token_key_vault_secret_name (optional, alternative to verification_token)
+    - verification_token (or both of the two fields below)
+    - verification_token_key_vault_id (with verification_token_key_vault_secret_name, reads verification_token from Key Vault instead)
+    - verification_token_key_vault_secret_name (with verification_token_key_vault_id, reads verification_token from Key Vault instead)
 Optional:
     - landing_page_url
     - signing_secret
-    - signing_secret_key_vault_id (alternative to signing_secret - read from Key Vault instead)
-    - signing_secret_key_vault_secret_name (alternative to signing_secret - read from Key Vault instead)
+    - signing_secret_key_vault_id (with signing_secret_key_vault_secret_name, reads signing_secret from Key Vault instead)
+    - signing_secret_key_vault_secret_name (with signing_secret_key_vault_id, reads signing_secret from Key Vault instead)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
     bot_name                                 = string
     client_id                                = string
-    client_secret                            = string
+    client_secret                            = optional(string)
     client_secret_key_vault_id               = optional(string)
     client_secret_key_vault_secret_name      = optional(string)
     location                                 = string
     resource_group_name                      = string
-    verification_token                       = string
+    verification_token                       = optional(string)
     verification_token_key_vault_id          = optional(string)
     verification_token_key_vault_secret_name = optional(string)
     landing_page_url                         = optional(string)
     signing_secret                           = optional(string)
     signing_secret_key_vault_id              = optional(string)
     signing_secret_key_vault_secret_name     = optional(string)
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.bot_channel_slacks : (
+        v.client_secret != null || (v.client_secret_key_vault_id != null && v.client_secret_key_vault_secret_name != null)
+      )
+    ])
+    error_message = "must set client_secret, or both client_secret_key_vault_id and client_secret_key_vault_secret_name"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.bot_channel_slacks : (
+        v.verification_token != null || (v.verification_token_key_vault_id != null && v.verification_token_key_vault_secret_name != null)
+      )
+    ])
+    error_message = "must set verification_token, or both verification_token_key_vault_id and verification_token_key_vault_secret_name"
+  }
   validation {
     condition = alltrue([
       for k, v in var.bot_channel_slacks : (
@@ -86,7 +113,7 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.bot_channel_slacks : (
-        length(v.client_secret) > 0
+        v.client_secret == null || (length(v.client_secret) > 0)
       )
     ])
     error_message = "must not be empty"
@@ -94,7 +121,7 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.bot_channel_slacks : (
-        length(v.verification_token) > 0
+        v.verification_token == null || (length(v.verification_token) > 0)
       )
     ])
     error_message = "must not be empty"

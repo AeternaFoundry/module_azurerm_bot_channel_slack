@@ -24,5 +24,15 @@ resource "azurerm_bot_channel_slack" "bot_channel_slacks" {
   verification_token  = each.value.verification_token != null ? each.value.verification_token : try(data.azurerm_key_vault_secret.verification_token[each.key].value, null)
   landing_page_url    = each.value.landing_page_url
   signing_secret      = each.value.signing_secret != null ? each.value.signing_secret : try(data.azurerm_key_vault_secret.signing_secret[each.key].value, null)
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
