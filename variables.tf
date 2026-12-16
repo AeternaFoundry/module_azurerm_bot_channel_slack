@@ -65,6 +65,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.bot_channel_slacks : (
+        (v.client_secret_key_vault_id == null) == (v.client_secret_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both client_secret_key_vault_id and client_secret_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.bot_channel_slacks : (
+        (v.verification_token_key_vault_id == null) == (v.verification_token_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both verification_token_key_vault_id and verification_token_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.bot_channel_slacks : (
+        (v.signing_secret_key_vault_id == null) == (v.signing_secret_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both signing_secret_key_vault_id and signing_secret_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.bot_channel_slacks : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -93,6 +117,14 @@ EOT
       )
     ])
     error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.bot_channel_slacks : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
   }
   validation {
     condition = alltrue([
@@ -142,6 +174,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
